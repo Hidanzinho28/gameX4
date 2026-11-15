@@ -93,8 +93,7 @@
 
 /* Product motion: one delegated pointer handler, no idle animation loop. */
 (() => {
-  const catalog=document.querySelector('#produtos');
-  if(!catalog)return;
+  document.querySelectorAll('#produtos, #caixas-misteriosas').forEach(catalog=>{
   const cards=[...catalog.querySelectorAll('.card')];
   cards.forEach(card=>{
     card.classList.add('gx-product-depth');
@@ -120,4 +119,5 @@
   window.addEventListener('blur',reset);window.addEventListener('scroll',reset,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
   reduced.addEventListener('change',reset);fine.addEventListener('change',reset);
+  });
 })();
