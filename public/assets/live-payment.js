@@ -2382,8 +2382,7 @@ var qrcode = function() {
     set(name, value) { try { localStorage.setItem(name, JSON.stringify(value)); return true; } catch (_) { return false; } },
     remove(name) { try { localStorage.removeItem(name); } catch (_) {} }
   };
-  let attempt = storage.get('gamex-purin-attempt');
-  function clearAttempt() { attempt = null; storage.remove('gamex-purin-attempt'); }
+  function clearAttempt() { storage.remove('gamex-purin-attempt'); }
   function stopPolling() { pollVersion++; clearTimeout(pollTimer); }
   const modal = document.createElement('section');
   modal.className = 'pix-modal';
@@ -2565,51 +2564,36 @@ var qrcode = function() {
     if (!cart.length || checkout.disabled) return;
     const email = document.getElementById('customer-email').value.trim();
     const username = usernameInput.value.trim().toLowerCase();
-    const pending = storage.get('gamex-purin-attempt');
-    const previousOrder = pending?.sent ? JSON.parse(pending.signature || 'null') : null;
-    const legacyOrder = previousOrder?.customer?.phone ? previousOrder : null;
     const error = document.getElementById('customer-error');
-    if (!legacyOrder && (!/^\S+@\S+\.\S+$/.test(email) || !/^[a-z0-9_]{2,20}$/i.test(username))) { error.classList.add('show'); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email) || !/^[a-z0-9_]{2,20}$/i.test(username)) { error.classList.add('show'); return; }
     error.classList.remove('show');
     checkout.disabled = true;
     checkout.textContent = 'Gerando PIX…';
     try {
-      const body = legacyOrder || { items: cart.map(item => ({ id: item.id, qty: item.qty })).sort((a,b) => a.id.localeCompare(b.id)), coupon, customer: { email: email.toLowerCase(), username } };
+      const body = { items: cart.map(item => ({ id: item.id, qty: item.qty })).sort((a,b) => a.id.localeCompare(b.id)), coupon, customer: { email: email.toLowerCase(), username } };
       const signature = JSON.stringify(body);
-      const existing = storage.get('gamex-purin-attempt');
-      if (existing) attempt = existing;
+      const attempt = storage.get('gamex-purin-attempt');
       const savedPayment = storage.get('gamex-purin-payment');
       if (attempt?.signature === signature && savedPayment?.accessToken && savedPayment.provider === 'purincash') {
         displayPayment(savedPayment); return;
       }
-      if (attempt?.sent && attempt.signature !== signature) {
-        throw new Error('Há uma tentativa anterior em andamento. Confira essa compra com o suporte antes de alterar o pedido.');
-      }
-      if (!attempt || attempt.signature !== signature) attempt = { signature, requestKey: crypto.randomUUID(), sent: false };
-      const recoverOnly = attempt.sent === true;
-      attempt.sent = true;
-      if (!storage.set('gamex-purin-attempt', attempt)) {
-        attempt.sent = recoverOnly;
-        throw new Error('Permita o armazenamento do site no navegador para iniciar o Pix com segurança.');
-      }
-      if (!legacyOrder) storage.set('gamex-contact', { email, username });
+      const requestKey = crypto.randomUUID();
+      storage.set('gamex-contact', { email, username });
       stopPolling();
-      const response = await fetch('/api/create-pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, requestKey: attempt.requestKey, recoverOnly }), signal: AbortSignal.timeout(25000) });
+      const response = await fetch('/api/create-pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, requestKey }), signal: AbortSignal.timeout(25000) });
       const data = await response.json();
-      if (!response.ok) {
-        if (data.retrySafe === true) { attempt.sent = false; storage.set('gamex-purin-attempt', attempt); }
-        throw new Error(data.error || 'Não foi possível gerar o PIX.');
-      }
+      if (!response.ok) throw new Error(data.error || 'Não foi possível gerar o PIX.');
       if (data.status === 'COMPLETED') { success(data.orderId, data.sandbox); return; }
       if (['CANCELED', 'REVERSED'].includes(data.status)) {
         storage.remove('gamex-purin-payment'); clearAttempt();
         failure(data.status === 'REVERSED' ? 'Este pagamento foi devolvido. Fale com o suporte.' : 'A tentativa anterior expirou. Clique em Finalizar compra para gerar um novo Pix.');
         return;
       }
+      storage.set('gamex-purin-attempt', { signature, requestKey });
       storage.set('gamex-purin-payment', data);
       displayPayment(data);
     } catch (error) {
-      failure(error.name === 'TimeoutError' || error.name === 'TypeError' ? 'A conexão falhou. Tente novamente para consultar a tentativa anterior. Se já pagou, não pague outra vez.' : error.message || 'Não foi possível gerar o PIX.');
+      failure(error.name === 'TimeoutError' || error.name === 'TypeError' ? 'A conexão falhou. Você pode tentar gerar um novo Pix. Se já pagou, não pague outra vez.' : error.message || 'Não foi possível gerar o PIX.');
     } finally {
       checkout.disabled = false;
       checkout.textContent = 'Finalizar compra via PIX';
