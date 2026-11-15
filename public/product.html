@@ -168,12 +168,12 @@
 
 <script>
 const PRODUCTS = {
-  "r600": {name:"600 Robux", cat:"Robux", now:12.90, was:15.90, img:"assets/robux-600.png", reviews:184, sold:412, stock:2},
+  "r600": {name:"600 Robux", cat:"Robux", now:12.90, was:15.90, img:"assets/robux-600.png", reviews:184, sold:412, stock:0, soldOut:true},
   "r1200": {name:"1200 Robux", cat:"Robux", now:19.90, was:null, img:"assets/robux-1200.png", reviews:92, sold:126, stock:null},
   "r1700": {name:"1700 Robux", cat:"Robux", now:22.90, was:null, img:"assets/robux-1700.png", reviews:74, sold:98, stock:null},
   "r2100": {name:"2100 Robux", cat:"Robux", now:25.90, was:32.90, img:"assets/robux-2100.png", reviews:62, sold:71, stock:null},
   "r3500": {name:"3500 Robux", cat:"Robux", now:37.00, was:44.00, img:"assets/robux-3500.png", reviews:139, sold:203, stock:null},
-  "r4700": {name:"4700 Robux", cat:"Robux", now:49.90, was:59.90, img:"assets/robux-4700.png", reviews:58, sold:80, stock:null},
+  "r4700": {name:"4700 Robux", cat:"Robux", now:49.90, was:59.90, img:"assets/robux-4700.png", reviews:58, sold:80, stock:0, soldOut:true},
   "r7000": {name:"7000 Robux", cat:"Robux", now:65.90, was:68.90, img:"assets/robux-7000.png", reviews:96, sold:140, stock:null},
   "d1060": {name:"1060 Diamantes + 106 bônus", cat:"Diamantes", now:22.00, was:28.00, img:"assets/diamantes-1060.png", reviews:186, sold:250, stock:null},
   "d2180": {name:"2180 Diamantes + 218 bônus", cat:"Diamantes", now:32.90, was:49.90, img:"assets/diamantes-2180.png", reviews:92, sold:130, stock:null},
@@ -229,7 +229,15 @@ if(p.was){
   save.textContent = "-" + pct + "%";
 }
 
-if(p.stock){
+if (p.soldOut) {
+  document.getElementById("stock-warning").style.display = "block";
+  document.getElementById("stock-text").textContent = "Esgotado";
+  for (const buttonId of ["add-cart", "buy-now"]) {
+    const button = document.getElementById(buttonId);
+    button.disabled = true;
+    button.textContent = "Esgotado";
+  }
+} else if(p.stock){
   const w = document.getElementById("stock-warning");
   w.style.display = "flex";
   document.getElementById("stock-text").textContent = "Últimas Unidades — Apenas " + p.stock + " restantes!";

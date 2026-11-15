@@ -478,3 +478,37 @@ section.trust .trust-item .ic svg{display:block;width:22px;height:22px;flex-shri
   .mystery-detail .buy-row .btn { white-space: normal; }
   .mystery-detail-links a { flex: 1 1 170px; }
 }
+
+/* Keep the availability notice legible over the muted product card. */
+#produtos .card[data-sold-out] {
+  position: relative;
+  background: #151515;
+  border-color: #383838;
+}
+
+#produtos .card[data-sold-out] .catalog-delivery-media {
+  position: relative;
+}
+
+#produtos .card[data-sold-out] .cover {
+  filter: grayscale(1);
+}
+
+#produtos .sold-out-notice {
+  position: absolute;
+  z-index: 4;
+  inset: 50% 6% auto;
+  transform: translate3d(0, -50%, 24px);
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: #171717f2;
+  color: #ff8a24;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+#produtos .card[data-sold-out] .price-row {
+  filter: grayscale(1);
+}

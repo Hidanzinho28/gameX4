@@ -49,10 +49,10 @@
       const items=cards.filter(card=>(card.getAttribute('href')||'').includes(cat.match));
       const section=document.createElement('section');section.className='category-group gx-entry';section.setAttribute('aria-labelledby','category-'+cat.id);
       section.innerHTML='<div class="category-heading"><span class="category-index" aria-hidden="true">'+categoryIcon(cat.id)+'</span><div><h3 id="category-'+cat.id+'">'+cat.name+'</h3><p>'+cat.game+' · escolha seu pacote</p></div><span class="category-count"></span></div><div class="products"></div>';
-      items.forEach(card=>{card.querySelector('img')?.setAttribute('loading','lazy');card.insertAdjacentHTML('beforeend','<div class="card-action">Ver pacote '+actionIcon+'</div>');section.querySelector('.products').append(card);});
+      items.forEach(card=>{card.querySelector('img')?.setAttribute('loading','lazy');if (!card.hasAttribute('data-sold-out')) card.insertAdjacentHTML('beforeend','<div class="card-action">Ver pacote '+actionIcon+'</div>');section.querySelector('.products').append(card);});
       host.append(section);return {cat,items,section};
     });
-    const tools=document.createElement('div');tools.className='catalog-tools';tools.innerHTML='<label for="catalog-search">Buscar um pacote<input type="search" id="catalog-search" placeholder="Ex.: 1200 Robux ou Fortnite" autocomplete="off"></label><label for="catalog-sort">Ordenar por<select id="catalog-sort"><option value="default">Destaques</option><option value="price-up">Menor preço</option><option value="price-down">Maior preço</option></select></label>';
+    const tools=document.createElement('div');tools.className='catalog-tools';tools.innerHTML='<label for="catalog-search">Buscar um pacote<input type="search" id="catalog-search" placeholder="Ex.: 1200 Robux ou Fortnite" autocomplete="off"></label><label for="catalog-sort">Ordenar por<select id="catalog-sort"><option value="default">Destaques</option><option value="price-up" selected>Menor preço</option><option value="price-down">Maior preço</option></select></label>';
     host.before(tools);
     const status=document.createElement('p');status.className='catalog-status';status.setAttribute('role','status');tools.after(status);
     const empty=document.createElement('div');empty.className='catalog-empty';empty.hidden=true;empty.innerHTML='<h3>Nenhum pacote encontrado</h3><p>Tente outro nome ou escolha uma categoria diferente.</p><button type="button">Limpar filtros</button>';host.after(empty);
@@ -77,7 +77,7 @@
     pills.forEach(pill=>pill.addEventListener('click',()=>select(pill.dataset.filter)));
     search.addEventListener('input',update);sort.addEventListener('change',update);
     document.querySelectorAll('[data-menu-filter]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();select(link.dataset.menuFilter);closeMenu();document.getElementById('produtos').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}));
-    empty.querySelector('button').addEventListener('click',()=>{search.value='';sort.value='default';select('all');search.focus();});
+    empty.querySelector('button').addEventListener('click',()=>{search.value='';sort.value='price-up';select('all');search.focus();});
     update();
   }
   const hero=document.querySelector('.hero-art');if(hero)hero.insertAdjacentHTML('beforeend','<span class="gx-hero-label">ESCOLHA. RECARREGUE. JOGUE.</span>');
