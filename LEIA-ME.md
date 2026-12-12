@@ -8,7 +8,7 @@ Use o mesmo projeto Vercel, com output public e build npm run build.
 A chave tvk_test_ é para testes e o checkout identifica esse ambiente.
 
 A integração cria Pix em POST /payments e consulta GET /payments/{id}.
-O checkout pede nome, e-mail e usuário Roblox. Os valores vêm de lib/catalog.cjs.
+O checkout pede telefone com DDD, e-mail e usuário Roblox. O usuário Roblox preenche customer.name na Torviko. O telefone fica nos metadados do pedido. Os valores vêm de lib/catalog.cjs.
 O total permitido pela Torviko é de R$ 1 a R$ 500 por cobrança.
 QR Code e Copia e Cola usam o código devolvido pela API.
 A confirmação exige consulta autenticada e valida ID, valor, ambiente e metadata.

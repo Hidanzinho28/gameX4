@@ -2562,12 +2562,12 @@ var qrcode = function() {
 
   checkout.onclick = async () => {
     if (!cart.length || checkout.disabled) return;
-    const name = document.getElementById('customer-name').value.trim();
+    const phone = document.getElementById('customer-phone').value.replace(/\D/g, '');
     const email = document.getElementById('customer-email').value.trim();
     const username = usernameInput.value.trim().toLowerCase();
     const error = document.getElementById('customer-error');
     const fields = [
-      {id:'customer-name', valid:name.length >= 2 && name.length <= 120, message:'Preencha o nome do comprador no campo acima do e-mail.'},
+      {id:'customer-phone', valid:/^(?:55)?[1-9][0-9]{9,10}$/.test(phone), message:'Informe um telefone válido com DDD.'},
       {id:'customer-email', valid:/^\S+@\S+\.\S+$/.test(email), message:'Confira o e-mail informado.'},
       {id:'customer-username', valid:/^[a-z0-9_]{2,20}$/i.test(username), message:'Informe seu usuário Roblox com 2 a 20 letras, números ou sublinhado.'}
     ];
@@ -2585,7 +2585,7 @@ var qrcode = function() {
     checkout.disabled = true;
     checkout.textContent = 'Gerando PIX…';
     try {
-      const body = { items: cart.map(item => ({ id: item.id, qty: item.qty })).sort((a,b) => a.id.localeCompare(b.id)), coupon, customer: { name, email: email.toLowerCase(), username } };
+      const body = { items: cart.map(item => ({ id: item.id, qty: item.qty })).sort((a,b) => a.id.localeCompare(b.id)), coupon, customer: { phone, email: email.toLowerCase(), username } };
       const signature = JSON.stringify(body);
       const attempt = storage.get('gamex-torviko-attempt');
       const savedPayment = storage.get('gamex-torviko-payment');
@@ -2593,7 +2593,7 @@ var qrcode = function() {
         displayPayment(savedPayment); return;
       }
       const requestKey = crypto.randomUUID();
-      storage.set('gamex-contact', { name, email, username });
+      storage.set('gamex-contact', { phone, email, username });
       stopPolling();
       const response = await fetch('/api/create-pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, requestKey }), signal: AbortSignal.timeout(25000) });
       const data = await response.json();

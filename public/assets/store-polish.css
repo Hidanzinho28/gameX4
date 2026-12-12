@@ -512,3 +512,51 @@ section.trust .trust-item .ic svg{display:block;width:22px;height:22px;flex-shri
 #produtos .card[data-sold-out] .price-row {
   filter: grayscale(1);
 }
+
+/* Storefront finishing: calm spacing, readable controls and availability. */
+#produtos .category-heading {
+  padding-block-end: 18px;
+  margin-block-end: 22px;
+}
+#produtos .gx-product-depth .price-row {
+  font-variant-numeric: tabular-nums;
+}
+#produtos .card-action {
+  gap: 12px;
+  line-height: 1.4;
+}
+#produtos .sold-out-notice {
+  border: 1px solid #ff8a244d;
+  box-shadow: 0 5px 18px #0006;
+  text-wrap: balance;
+  font-size: clamp(12px, 1.3vw, 15px);
+}
+.customer-details input {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.customer-details input:focus {
+  border-color: #ff8a32;
+  box-shadow: 0 0 0 3px #ff8a321a;
+}
+.customer-details input[aria-invalid="true"] {
+  border-color: #e16c60;
+}
+.customer-error {
+  line-height: 1.5;
+}
+.product-hero .buy-row button:disabled {
+  background: #292929 !important;
+  color: #bcbcbc;
+  border: 1px solid #494949;
+  box-shadow: none;
+  transform: none;
+}
+@media (max-width: 560px) {
+  #produtos .category-heading { gap: 12px; }
+  #produtos .gx-product-depth .price-row .now { line-height: 1.25; }
+  #produtos .sold-out-notice { padding: 9px 6px; }
+  .customer-details input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .customer-details input { transition: none; }
+}
