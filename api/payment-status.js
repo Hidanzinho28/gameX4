@@ -1,4 +1,4 @@
-import service from '../lib/purincash.cjs';
+import service from '../lib/torviko.cjs';
 export async function GET(request) {
   try {
     const token=(request.headers.get('authorization')||'').replace(/^Bearer /,'');

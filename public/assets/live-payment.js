@@ -2382,7 +2382,7 @@ var qrcode = function() {
     set(name, value) { try { localStorage.setItem(name, JSON.stringify(value)); return true; } catch (_) { return false; } },
     remove(name) { try { localStorage.removeItem(name); } catch (_) {} }
   };
-  function clearAttempt() { storage.remove('gamex-purin-attempt'); }
+  function clearAttempt() { storage.remove('gamex-torviko-attempt'); }
   function stopPolling() { pollVersion++; clearTimeout(pollTimer); }
   const modal = document.createElement('section');
   modal.className = 'pix-modal';
@@ -2469,7 +2469,7 @@ var qrcode = function() {
   }
   function success(orderId, sandbox = false) {
     stopPolling();
-    storage.remove('gamex-purin-payment');
+    storage.remove('gamex-torviko-payment');
     clearAttempt();
     open(`<div class="pix-success"><div class="pix-success-icon">✓</div><p class="pix-kicker" style="justify-content:center">Pagamento aprovado</p><h2 id="pix-title">${sandbox ? 'Teste confirmado!' : 'PIX confirmado!'}</h2><p>${sandbox ? 'Simulação concluída. Nenhum dinheiro foi recebido e não há entrega de produtos.' : `Recebemos seu pagamento do pedido <strong>${clean(orderId)}</strong>. Nossa equipe vai preparar sua entrega e entrar em contato pelos dados informados.`}</p><button class="pix-done" type="button" data-done data-focus>Entendi</button></div>`, true);
     modal.querySelector('[data-done]').onclick = () => close(true);
@@ -2487,7 +2487,7 @@ var qrcode = function() {
       if (version !== pollVersion) return;
       if (!response.ok) {
         pollDelay = Math.min(60000, pollDelay * 2);
-        if (response.status === 401) { storage.remove('gamex-purin-payment'); failure(result.error); return; }
+        if (response.status === 401) { storage.remove('gamex-torviko-payment'); failure(result.error); return; }
         const feedback = modal.querySelector('#pix-copy-feedback');
         if (feedback) feedback.textContent = 'Estamos tentando confirmar o pagamento. Se já pagou, não pague novamente.';
         return;
@@ -2495,7 +2495,7 @@ var qrcode = function() {
       pollDelay = 15000;
       if (result.status === 'COMPLETED') success(result.orderId, result.sandbox);
       else if (['CANCELED', 'REVERSED'].includes(result.status)) {
-        storage.remove('gamex-purin-payment'); clearAttempt();
+        storage.remove('gamex-torviko-payment'); clearAttempt();
         failure(result.status === 'REVERSED' ? 'Este pagamento foi devolvido. Fale com o suporte.' : 'Este PIX expirou. Você pode gerar uma nova cobrança.');
       }
     } catch (_) { pollDelay = Math.min(60000, pollDelay * 2); }
@@ -2562,35 +2562,36 @@ var qrcode = function() {
 
   checkout.onclick = async () => {
     if (!cart.length || checkout.disabled) return;
+    const name = document.getElementById('customer-name').value.trim();
     const email = document.getElementById('customer-email').value.trim();
     const username = usernameInput.value.trim().toLowerCase();
     const error = document.getElementById('customer-error');
-    if (!/^\S+@\S+\.\S+$/.test(email) || !/^[a-z0-9_]{2,20}$/i.test(username)) { error.classList.add('show'); return; }
+    if (name.length < 2 || !/^\S+@\S+\.\S+$/.test(email) || !/^[a-z0-9_]{2,20}$/i.test(username)) { error.classList.add('show'); return; }
     error.classList.remove('show');
     checkout.disabled = true;
     checkout.textContent = 'Gerando PIX…';
     try {
-      const body = { items: cart.map(item => ({ id: item.id, qty: item.qty })).sort((a,b) => a.id.localeCompare(b.id)), coupon, customer: { email: email.toLowerCase(), username } };
+      const body = { items: cart.map(item => ({ id: item.id, qty: item.qty })).sort((a,b) => a.id.localeCompare(b.id)), coupon, customer: { name, email: email.toLowerCase(), username } };
       const signature = JSON.stringify(body);
-      const attempt = storage.get('gamex-purin-attempt');
-      const savedPayment = storage.get('gamex-purin-payment');
-      if (attempt?.signature === signature && savedPayment?.accessToken && savedPayment.provider === 'purincash') {
+      const attempt = storage.get('gamex-torviko-attempt');
+      const savedPayment = storage.get('gamex-torviko-payment');
+      if (attempt?.signature === signature && savedPayment?.accessToken && savedPayment.provider === 'torviko') {
         displayPayment(savedPayment); return;
       }
       const requestKey = crypto.randomUUID();
-      storage.set('gamex-contact', { email, username });
+      storage.set('gamex-contact', { name, email, username });
       stopPolling();
       const response = await fetch('/api/create-pix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, requestKey }), signal: AbortSignal.timeout(25000) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Não foi possível gerar o PIX.');
       if (data.status === 'COMPLETED') { success(data.orderId, data.sandbox); return; }
       if (['CANCELED', 'REVERSED'].includes(data.status)) {
-        storage.remove('gamex-purin-payment'); clearAttempt();
+        storage.remove('gamex-torviko-payment'); clearAttempt();
         failure(data.status === 'REVERSED' ? 'Este pagamento foi devolvido. Fale com o suporte.' : 'A tentativa anterior expirou. Clique em Finalizar compra para gerar um novo Pix.');
         return;
       }
-      storage.set('gamex-purin-attempt', { signature, requestKey });
-      storage.set('gamex-purin-payment', data);
+      storage.set('gamex-torviko-attempt', { signature, requestKey });
+      storage.set('gamex-torviko-payment', data);
       displayPayment(data);
     } catch (error) {
       failure(error.name === 'TimeoutError' || error.name === 'TypeError' ? 'A conexão falhou. Você pode tentar gerar um novo Pix. Se já pagou, não pague outra vez.' : error.message || 'Não foi possível gerar o PIX.');
@@ -2599,6 +2600,6 @@ var qrcode = function() {
       checkout.textContent = 'Finalizar compra via PIX';
     }
   };
-  const saved = storage.get('gamex-purin-payment');
-  if (saved && saved.provider === 'purincash' && saved.accessToken && saved.payment && saved.payment.id) displayPayment(saved);
+  const saved = storage.get('gamex-torviko-payment');
+  if (saved && saved.provider === 'torviko' && saved.accessToken && saved.payment && saved.payment.id) displayPayment(saved);
 })();

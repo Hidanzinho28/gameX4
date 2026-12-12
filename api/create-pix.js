@@ -1,4 +1,4 @@
-import service from '../lib/purincash.cjs';
+import service from '../lib/torviko.cjs';
 export async function POST(request) {
   try {
     const origin=request.headers.get('origin');

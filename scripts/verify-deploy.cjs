@@ -4,9 +4,9 @@ for(const name of ['index.html','gamex-brasil.html','cart.html','product.html','
 const css=fs.readFileSync(path.join(root,'public/assets/community.css'),'utf8');
 assert(css.includes('.gx-banner-track')&&!css.trimStart().startsWith('(() =>'), 'O arquivo community.css deve conter o estilo correto dos banners.');
 assert.equal(Object.keys(require('../lib/catalog.cjs')).length,27);
-assert(fs.readFileSync(path.join(root,'public/assets/live-payment.js'),'utf8').includes('gamex-purin-payment'));
+assert(fs.readFileSync(path.join(root,'public/assets/live-payment.js'),'utf8').includes('gamex-torviko-payment'));
 for(const file of fs.readdirSync(path.join(root,'public')).filter(file=>file.endsWith('.html'))) {
   const html=fs.readFileSync(path.join(root,'public',file),'utf8');
   assert.equal((html.match(/gtag\('config', 'AW-18421173995'\)/g)||[]).length,1,`Tag Google: ${file}`);
 }
-console.log('GameX: páginas, 3 banners, catálogo e integração PurinCash conferidos.');
+console.log('GameX: páginas, 3 banners, catálogo e integração Torviko conferidos.');
