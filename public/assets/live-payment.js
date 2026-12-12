@@ -2566,7 +2566,21 @@ var qrcode = function() {
     const email = document.getElementById('customer-email').value.trim();
     const username = usernameInput.value.trim().toLowerCase();
     const error = document.getElementById('customer-error');
-    if (name.length < 2 || !/^\S+@\S+\.\S+$/.test(email) || !/^[a-z0-9_]{2,20}$/i.test(username)) { error.classList.add('show'); return; }
+    const fields = [
+      {id:'customer-name', valid:name.length >= 2 && name.length <= 120, message:'Preencha o nome do comprador no campo acima do e-mail.'},
+      {id:'customer-email', valid:/^\S+@\S+\.\S+$/.test(email), message:'Confira o e-mail informado.'},
+      {id:'customer-username', valid:/^[a-z0-9_]{2,20}$/i.test(username), message:'Informe seu usuário Roblox com 2 a 20 letras, números ou sublinhado.'}
+    ];
+    fields.forEach(field => document.getElementById(field.id).setAttribute('aria-invalid', String(!field.valid)));
+    const invalidField = fields.find(field => !field.valid);
+    if (invalidField) {
+      error.textContent = invalidField.message;
+      error.classList.add('show');
+      const input = document.getElementById(invalidField.id);
+      input.focus();
+      input.scrollIntoView({block:'center', behavior:'smooth'});
+      return;
+    }
     error.classList.remove('show');
     checkout.disabled = true;
     checkout.textContent = 'Gerando PIX…';
